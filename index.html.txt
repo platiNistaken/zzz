@@ -1,0 +1,203 @@
+!DOCTYPE html
+html lang=tr
+head
+meta charset=utf-8 
+meta name=viewport content=width=device-width,initial-scale=1 
+titleSürpriztitle
+style
+  root{
+    --bg#ffffff;
+    --btnYes#ff5a8f;
+    --btnNo#4a4a4a;
+    --text#111;
+  }
+  {box-sizingborder-box}
+  html,body{height100%; margin0; font-familyInter, Segoe UI, Tahoma, sans-serif; backgroundvar(--bg); colorvar(--text)}
+  .stage{
+    height100vh;
+    displayflex;
+    align-itemscenter;
+    justify-contentcenter;
+    overflowhidden;
+    positionrelative;
+    background linear-gradient(180deg,#fffafc,#fff0f3);
+    flex-directioncolumn;
+    text-aligncenter;
+  }
+
+  .question {
+    color#111;
+    font-size1.5rem;
+    margin-bottom16px;
+  }
+
+  #container{
+    displayflex;
+    gap36px;
+    align-itemscenter;
+    justify-contentcenter;
+    transitiontransform .4s ease;
+    z-index5;
+    positionrelative;
+  }
+
+  button{
+    cursorpointer;
+    bordernone;
+    border-radius12px;
+    padding18px 44px;
+    font-size1.25rem;
+    font-weight700;
+    colorwhite;
+    box-shadow 0 10px 25px rgba(0,0,0,0.12);
+    transitiontransform .35s cubic-bezier(.2,.9,.2,1), box-shadow .25s;
+    transform-origincenter center;
+    will-changetransform;
+  }
+  buttonactive{transformscale(.98)}
+
+  #yes{
+    background linear-gradient(180deg,var(--btnYes), #e5447b);
+    width170px;
+    height60px;
+  }
+  #no{
+    backgroundvar(--btnNo);
+    width170px;
+    height60px;
+  }
+
+  #finalOverlay {
+    positionfixed;
+    inset0;
+    background linear-gradient(180deg,#fff7fb,#ffe6f0);
+    displayflex;
+    align-itemscenter;
+    justify-contentcenter;
+    flex-directioncolumn;
+    gap18px;
+    padding30px;
+    text-aligncenter;
+    z-index50;
+    opacity0;
+    pointer-eventsnone;
+    transitionopacity .45s ease;
+  }
+  #finalOverlay.show { opacity1; pointer-eventsauto; }
+  #finalOverlay h1 { margin0; color#b30f5b; font-size2.4rem; animation heartbeat 1s infinite; }
+  #finalOverlay p { margin0; font-size1.1rem; color#4b2240; }
+
+  .stitch {
+    width220px;
+    heightauto;
+    border-radius12px;
+    box-shadow0 14px 40px rgba(179,15,91,0.15);
+    transform-origincenter bottom;
+    animation floaty 2.5s ease-in-out infinite;
+  }
+  @keyframes floaty {0%{transformtranslateY(0)}50%{transformtranslateY(-14px)}100%{transformtranslateY(0)}}
+
+  .heart {
+    positionabsolute;
+    width18px; height18px;
+    background#ff6fa1;
+    transformrotate(-45deg);
+    border-radius4px 4px 0 0;
+    opacity0;
+    left50%; top50%;
+    pointer-eventsnone;
+  }
+  .heartbefore, .heartafter{
+    content;
+    positionabsolute;
+    width18px; height18px;
+    background#ff6fa1;
+    border-radius50%;
+    top-9px; left0;
+  }
+  .heartafter{left9px; top0}
+
+  @keyframes heartbeat {
+    0%,100%{transformscale(1)}
+    25%{transformscale(1.1)}
+    50%{transformscale(0.95)}
+    75%{transformscale(1.05)}
+  }
+style
+head
+body
+
+div class=stage
+  div class=questionBeni affeder misindiv
+  div id=container
+    button id=yesEvetbutton
+    button id=noHayırbutton
+  div
+
+  div id=finalOverlay aria-hidden=true
+    h1Seni çok seviyorum 💖h1
+    pHayatımda olduğun için çok şanslıyım.p
+    img class=stitch src=httpsmedia.giphy.commedia5t9IcJ3bEv6s0giphy.gif alt=Stitch kalpler
+  div
+  div id=particles aria-hidden=truediv
+div
+
+script
+const yes = document.getElementById('yes');
+const no = document.getElementById('no');
+const finalOverlay = document.getElementById('finalOverlay');
+const particles = document.getElementById('particles');
+
+let isShown = false;
+
+yes.addEventListener('click', ()={
+  if(isShown) return;
+  isShown = true;
+  finalOverlay.classList.add('show');
+  finalOverlay.setAttribute('aria-hidden','false');
+  burstHearts(18);
+});
+
+ Hayır butonunun evet butonunun altında veya üstünde kalmaması
+ Başlangıçta rastgele konum verelim
+function positionNoButton(){
+  const yesRect = yes.getBoundingClientRect();
+  let x = Math.random()  (window.innerWidth - no.offsetWidth);
+  let y = Math.random()  (window.innerHeight - no.offsetHeight);
+   üstte veya altta kalmaması için kontrol
+  if(y  yesRect.top + yesRect.height && y + no.offsetHeight  yesRect.top){
+    y = yesRect.bottom + 20;
+    if(y + no.offsetHeight  window.innerHeight) y = yesRect.top - no.offsetHeight - 20;
+  }
+  no.style.position='fixed';
+  no.style.left = x+'px';
+  no.style.top = y+'px';
+}
+positionNoButton();
+
+function burstHearts(count){for(let i=0;icount;i++){createHeart(i);}}
+function rand(min,max){return Math.random()(max-min)+min;}
+function createHeart(i){
+  const h=document.createElement('div');
+  h.className='heart';
+  particles.appendChild(h);
+  const startX=window.innerWidth2+rand(-40,40);
+  const startY=window.innerHeight2+rand(-20,20);
+  h.style.left=startX+'px';
+  h.style.top=startY+'px';
+  const angle=rand(-Math.PI,Math.PI);
+  const dist=rand(120,380);
+  const targetX=startX+Math.cos(angle)dist;
+  const targetY=startY+Math.sin(angle)dist-rand(30,200);
+  const dur=rand(900,1600);
+  h.animate([
+    { transform 'translate3d(0,0,0) scale(0.8)', opacity0 },
+    { transform `translate3d(${targetX-startX}px, ${targetY-startY}px, 0) scale(1.05)`, opacity1, offset0.6 },
+    { transform `translate3d(${targetX-startX}px, ${targetY-startY}px, 0) scale(0.9)`, opacity0 }
+  ],{durationdur,easing'cubic-bezier(.2,.9,.2,1)'});
+  setTimeout(()=h.remove(),dur+60);
+}
+script
+
+body
+html
